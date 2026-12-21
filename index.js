@@ -1,3 +1,4 @@
+
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -9,64 +10,67 @@ const server = new McpServer({
 
 server.tool(
   "create_horror_short",
-  "Create a Bengali horror short video script",
+  "Create a Bengali short video script",
   {
-    title: z.string().describe("Story title"),
-    setting: z.string().optional().describe("Story location")
+    title: z.string(),
+    setting: z.string().optional()
   },
-  async ({ title, setting }) => {
-    const place = setting || "একটি নির্জন গ্রাম";
-    const story = `শিরোনাম: ${title}
+  async ({ title, setting }) => ({
+    content: [{
+      type: "text",
+      text: `DARK – ভূত সন্ধ্যা 👻
+
+শিরোনাম: ${title}
+
+স্থান: ${setting || "একটি নির্জন গ্রাম"}
 
 হুক:
-রাত গভীর। হঠাৎ এমন কিছু ঘটল, যা কেউ কল্পনাও করেনি!
+রাত গভীর। হঠাৎ ঘটে গেল এক অদ্ভুত ঘটনা!
 
 গল্প:
-রাত তখন প্রায় বারোটা। ${place}-এ একা হাঁটছিল একজন মানুষ। হঠাৎ পেছন থেকে কেউ তার নাম ধরে ডাকল। সে ফিরে তাকিয়ে দেখল, সেখানে কেউ নেই। আবার ডাক এল। এবার তার সামনে দাঁড়িয়ে থাকা ছায়াটি ধীরে ধীরে তার নিজের চেহারা ধারণ করল!
-
-শেষের টুইস্ট:
-পরদিন সকালে সেখানে তার ফোন পাওয়া গেল। কিন্তু মানুষটিকে আর কখনো খুঁজে পাওয়া যায়নি।
+${title}। এই রহস্যের শেষ কোথায়, তা জানতে পুরো গল্প শুনুন।
 
 সমাপ্তি:
-এমন আরও রহস্যময় গল্প শুনতে সঙ্গে থাকুন DARK – ভূত সন্ধ্যা। ভিডিওটি লাইক, শেয়ার ও চ্যানেলটি সাবস্ক্রাইব করুন।`;
-
-    return { content: [{ type: "text", text: story }] };
-  }
+এমন আরও রহস্যময় গল্প শুনতে DARK – ভূত সন্ধ্যা সঙ্গে থাকুন।`
+    }]
+  })
 );
 
 server.tool(
   "create_video_prompts",
-  "Create cinematic AI video scene prompts",
+  "Create cinematic video prompts",
   {
     title: z.string(),
     scenes: z.number().int().min(1).max(10).default(4)
   },
-  async ({ title, scenes }) => {
-    const prompts = Array.from({ length: scenes }, (_, i) =>
-      `Scene ${i + 1}: Cinematic realistic Bengali horror film, based on "${title}", dark atmosphere, mysterious shadows, dramatic lighting, realistic environment, 4K, 16:9. Maintain consistent characters and locations.`
-    );
-    return { content: [{ type: "text", text: prompts.join("\n\n") }] };
-  }
+  async ({ title, scenes }) => ({
+    content: [{
+      type: "text",
+      text: Array.from({ length: scenes }, (_, i) =>
+        `Scene ${i + 1}: Cinematic realistic Bengali video, ${title}, dark atmosphere, dramatic lighting, 4K, 16:9.`
+      ).join("\n\n")
+    }]
+  })
 );
 
 server.tool(
   "create_youtube_seo",
-  "Create Bengali YouTube title, description and tags",
+  "Create Bengali YouTube SEO",
   {
     title: z.string()
   },
-  async ({ title }) => {
-    const result = `YouTube Title: ${title} | বাংলা ভৌতিক গল্প | DARK – ভূত সন্ধ্যা
+  async ({ title }) => ({
+    content: [{
+      type: "text",
+      text: `Title: ${title}
 
 Description:
-শুনুন এক রহস্যময় ও গা ছমছমে বাংলা ভৌতিক গল্প। শেষ পর্যন্ত দেখুন!
-
-Channel: DARK – ভূত সন্ধ্যা 👻
+DARK – ভূত সন্ধ্যা 👻 এর নতুন ভিডিও।
 
 Tags:
-বাংলা ভূতের গল্প, horror story bangla, Bengali horror, ghost story, dark bhoot sandhya, horror shorts`;
-    return { content: [{ type: "text", text: result }] };
-  }
+বাংলা গল্প, রহস্য, Bengali story, horror shorts, DARK BHOOT SANDHYA`
+    }]
+  })
 );
 
 const transport = new StdioServerTransport();
